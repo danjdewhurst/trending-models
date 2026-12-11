@@ -13,7 +13,7 @@ A Cloudflare Worker that reads [Hugging Face trending](https://huggingface.co/mo
 
 ---
 
-A sibling of [trending-repos](https://github.com/forjd/trending-repos), which does the same for GitHub trending. Both pages share one design: a printed singles chart.
+A sibling of [trending-repos](https://github.com/forjd/trending-repos), which does the same for GitHub trending. Both pages use one responsive leaderboard with score bars and day counts.
 
 ## What it does
 
