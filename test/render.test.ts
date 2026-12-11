@@ -184,6 +184,11 @@ describe("chart layout", () => {
 		expect(widths(page(model({ name: "a", trendingScore: 0 }), model({ name: "b", trendingScore: 0 })))).toEqual([0, 0]);
 	});
 
+	it("explains score comparisons only when there are multiple models", () => {
+		expect(page(...names(2))).toContain('class="bar-note"');
+		expect(page(...names(1))).not.toContain('class="bar-note"');
+	});
+
 	it("counts new models in the key, and says when history starts", () => {
 		const html = renderPage({ fetchedAt: FETCHED_AT, historyStart: "2026-11-03", models: [model({ isNew: true }), model({ name: "s", daysTrending: 1 })] });
 		expect(html).toContain("<span>2 models</span>");

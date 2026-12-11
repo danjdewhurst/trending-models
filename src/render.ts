@@ -86,6 +86,7 @@ ${models.length ? `<div class="key">
 </div>` : ""}
 <main>
 	${chart}
+	${models.length > 1 ? `<p class="bar-note">Bars compare each model’s score with the highest score.</p>` : ""}
 	${hasHistory ? `<p class="note">We count each day on Hugging Face trending once${historyStart ? `, starting on ${historyStart}` : ""}.${newCount ? " New marks a model’s first day on Hugging Face trending." : ""}</p>` : ""}
 </main>
 <footer>
@@ -210,6 +211,7 @@ const CSS = `
 ${fontFace("Archivo", "archivo-v25-latin.woff2", "400 800", LATIN)}
 ${fontFace("Archivo", "archivo-v25-latin-ext.woff2", "400 800", LATIN_EXT)}
 :root {
+	color-scheme: light dark;
 	--sheet: #ffffff;
 	--ink: #10131a;
 	--muted: #525969;
@@ -239,7 +241,7 @@ ${fontFace("Archivo", "archivo-v25-latin-ext.woff2", "400 800", LATIN_EXT)}
 body {
 	margin: auto; max-width: 1240px; padding: 40px min(4%, 50px) 32px;
 	background: var(--sheet); color: var(--ink);
-	font: 15px/1.45 Archivo, sans-serif; font-variant-numeric: tabular-nums;
+	font: 15px/1.45 Archivo, "PingFang SC", "Hiragino Sans", "Microsoft YaHei", "Noto Sans SC", sans-serif; font-variant-numeric: tabular-nums;
 }
 h1, p, ol { margin: 0; padding: 0; }
 a { color: inherit; text-decoration: none; }
@@ -293,7 +295,8 @@ body:has(.stale) .when-ago::before { background: #ef952a; }
 .bar, .bar span { display: block; height: 8px; border-radius: 6px; }
 .bar { background: var(--track); margin-top: 6px; }
 .bar span { background: var(--blue); }
-.note, footer { font-size: 13px; margin-top: 20px; }
+.bar-note, .note, footer { color: var(--muted); font-size: 13px; margin-top: 20px; }
+.bar-note + .note { margin-top: 3px; }
 footer { align-items: baseline; flex-wrap: wrap; }
 footer a { color: var(--ink); font-weight: 600; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 14px; }
@@ -319,7 +322,8 @@ footer a { color: var(--ink); font-weight: 600; }
 	.heads :last-child { margin-left: auto; }
 	.row { grid-template-areas: "rank model score" "rank model days"; align-items: start; row-gap: 6px; grid-template-rows: auto 1fr; }
 	.pos { font-size: 14px; padding-top: 2px; }
-	.name { font-size: 17px; }
+	.name { display: inline-block; font-size: 17px; padding-block: 5px; margin-block: -5px; }
+	.model { text-decoration: underline; text-underline-offset: 3px; }
 	.owner { font-size: 14px; }
 	.facts { font-size: 12px; }
 	.by { gap: 5px 10px; font-size: 12px; }
