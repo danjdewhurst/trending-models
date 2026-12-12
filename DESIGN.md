@@ -28,6 +28,9 @@ typography:
     fontWeight: 400
     fontSize: "15px"
     lineHeight: 1.45
+  rank:
+    fontFamily: "monospace"
+    fontSize: "17px"
   gain:
     fontFamily: "Archivo, sans-serif"
     fontWeight: 800
@@ -39,7 +42,6 @@ spacing:
   row-pad: "14px"
 rounded:
   badge: "7px"
-  switch: "9px"
 components:
   new-tag:
     backgroundColor: "{colors.mint}"

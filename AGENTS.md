@@ -99,7 +99,7 @@ Badges are computed at refresh time and stored in the snapshot:
 
 - `isNew`: first seen today (UTC), and only when a refresh was saved yesterday. Otherwise every model would be "new" on the first day of history, or after a gap.
 - `daysTrending`: distinct UTC days seen, not necessarily in a row. The page shows it in the "Days trending" column (screen readers hear "Trended on N days") and increases the font weight at 4 and 7 days.
-- `historyStart` (on the snapshot): the first day in `model_days`. The key says "since <date>", so it needs no hard-coded start date.
+- `historyStart` (on the snapshot): the first day in `model_days`. The note below the chart says "starting on <date>", so it needs no hard-coded start date.
 
 API fields the page uses: `trendingScore` (the sort key and the "Score" column), `likes`, `downloads` (Hugging Face counts the last 30 days), `pipeline_tag` (task), `library_name`, the `license:` tag, `safetensors.total` or `gguf.total` (parameters), `createdAt`, `gated` and `_id`.
 
@@ -119,4 +119,4 @@ API fields the page uses: `trendingScore` (the sort key and the "Score" column),
 - **Killing dev servers:** `pkill -f wrangler` also matches the shell running it if the command line contains "wrangler". Use `pkill -x workerd` or stop the background task.
 - **To preview on the VM**, use Tailscale Serve (`tailscale serve --bg --https=8787 http://127.0.0.1:8787`), not localhost links. Turn it off afterwards.
 
-_Last updated: 2026-11-04_
+_Last updated: 2026-12-12_

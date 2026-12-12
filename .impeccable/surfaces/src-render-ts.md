@@ -15,6 +15,6 @@ Order: Hugging Face's own trending order, which is the trending-score order. `sr
 Constraints: no client JS (CSP has no script-src), no remote images (CSP img-src data: only), fonts self-hosted in public/fonts (CSP font-src 'self'), follows system light/dark, keep "Not affiliated with Hugging Face" and the data credit.
 
 ## Direction contract
-Use one ordered list with sticky headings. Keep scores aligned on the right. Use blue bars for trending scores, mint badges for first appearances and heavier type for frequent appearances.
+Use one ordered list with sticky headings. Keep scores in the rightmost column. Use blue bars for trending scores, mint badges for first appearances and heavier type for frequent appearances.
 
 Lead with the title, snapshot age and UTC time. Place the model and new entry counts beside the explanation of the order. On phones, stack days below scores. Keep model facts visible at every width.

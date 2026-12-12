@@ -71,7 +71,7 @@ export function renderPage(snapshot: Snapshot | null, now = new Date()): string 
 		<h1><span class="mark" aria-hidden="true"></span>Trending Models</h1>
 		<p>What’s trending on Hugging Face, updated every four hours.</p>
 	</div>
-	${when && snapshot ? `<p class="when">
+	${when && snapshot ? `<p class="when${stale ? " outdated" : ""}">
 		<strong class="when-ago">Updated ${timeAgo(snapshot.fetchedAt, now)}</strong>
 		<span>${when.day} · <time datetime="${esc(snapshot.fetchedAt)}">${when.time} UTC</time></span>
 	</p>` : ""}
@@ -136,8 +136,10 @@ function renderDaysOn(model: Model): string {
 		return `<span aria-hidden="true"><span class="stamp" title="First day on Hugging Face trending">New</span></span><span class="sr-only">New today</span>`;
 	}
 	const days = model.daysTrending;
-	if (!days) return `<span class="none" aria-hidden="true">–</span><span class="sr-only">No history yet</span>`;
-	return `<span aria-hidden="true"><span class="${days >= MID_RUN ? "run" : "plain"}"><span class="on-n${days >= LONG_RUN ? " long" : days >= MID_RUN ? " mid" : ""}">${days}</span><span class="on-l">${days === 1 ? "day" : "days"}</span></span></span><span class="sr-only">Trended on ${days} ${days === 1 ? "day" : "days"}</span>`;
+	if (!days) return `<span aria-hidden="true">–</span><span class="sr-only">No history yet</span>`;
+	const emphasis = days >= LONG_RUN ? ' class="run long"' : days >= MID_RUN ? ' class="run"' : "";
+	const unit = days === 1 ? "day" : "days";
+	return `<span aria-hidden="true"${emphasis}>${days} ${unit}</span><span class="sr-only">Trended on ${days} ${unit}</span>`;
 }
 
 // "text-generation" → "Text generation". The tag is the pipeline name Hugging Face filters by
@@ -155,7 +157,7 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 // Spelled out, because Intl's en-GB short month is "Sept" in some runtimes and "Sep" in others
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-// "Sun 1 Nov 2026" and "16:00", in UTC. Null for a timestamp that doesn't parse, so the masthead drops it
+// "Sun 1 Nov 2026" and "16:00", in UTC. Null for a timestamp that doesn't parse, so the header omits it
 export function chartTime(iso: string): { day: string; time: string } | null {
 	const d = new Date(iso);
 	if (Number.isNaN(d.getTime())) return null;
@@ -195,7 +197,7 @@ export function timeAgo(iso: string, now: Date): string {
 	return `${days} day${days === 1 ? "" : "s"} ago`;
 }
 
-const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path stroke="#164aff" stroke-width="5" d="M3 26 13 6M11 26 21 6M19 26 29 6"/></svg>`;
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#fff"/><path stroke="#1046ed" stroke-width="5" d="M3 26 13 6M11 26 21 6M19 26 29 6"/></svg>`;
 
 // Unicode ranges from Google Fonts' latin and latin-ext subsets. Font files are in public/fonts
 const LATIN =
@@ -213,6 +215,8 @@ ${fontFace("Archivo", "archivo-v25-latin-ext.woff2", "400 800", LATIN_EXT)}
 :root {
 	color-scheme: light dark;
 	--sheet: #ffffff;
+	--fresh: #13854a;
+	--old: #b55a00;
 	--ink: #10131a;
 	--muted: #525969;
 	--blue: #1046ed;
@@ -226,6 +230,8 @@ ${fontFace("Archivo", "archivo-v25-latin-ext.woff2", "400 800", LATIN_EXT)}
 @media (prefers-color-scheme: dark) {
 	:root {
 		--sheet: #10131a;
+		--fresh: #22bf65;
+		--old: #ef952a;
 		--ink: #f4f6fc;
 		--muted: #bbc3d3;
 		--blue: #87acff;
@@ -245,9 +251,10 @@ body {
 }
 h1, p, ol { margin: 0; padding: 0; }
 a { color: inherit; text-decoration: none; }
-a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.model, footer a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.name:hover .model, footer a:hover { text-decoration-color: currentColor; }
 a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sr-only { position: absolute; width: 1px; height: 1px; white-space: nowrap; overflow: hidden; clip-path: inset(50%); }
 header, .key, footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 header { align-items: flex-start; color: var(--muted); font-size: 17px; }
 h1 {
@@ -260,8 +267,8 @@ h1 {
 }
 .when { text-align: right; font-size: 14px; margin-top: 6px; }
 .when-ago { display: block; color: var(--ink); font-size: 17px; margin-bottom: 3px; }
-.when-ago::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #22bf65; margin-right: 9px; }
-body:has(.stale) .when-ago::before { background: #ef952a; }
+.when-ago::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--fresh); margin-right: 9px; }
+.outdated .when-ago::before { background: var(--old); }
 .stale, .empty { margin-top: 24px; padding: 20px; background: var(--head); }
 .empty-title { font-size: 24px; font-weight: 700; }
 .key { margin: 34px 0 22px; flex-wrap: wrap; }
@@ -287,7 +294,6 @@ body:has(.stale) .when-ago::before { background: #ef952a; }
 .task { color: var(--ink); font-weight: 600; }
 .facts { font-size: 13px; margin-top: 3px; }
 .on { grid-area: days; font-size: 17px; }
-.on-l { margin-left: .25em; }
 .run { color: var(--ink); font-weight: 600; }
 .long { font-weight: 800; }
 .gain { grid-area: score; color: var(--blue); font-size: 24px; font-weight: 800; letter-spacing: -.025em; }
@@ -311,22 +317,19 @@ footer a { color: var(--ink); font-weight: 600; }
 	body { padding: 24px 16px; }
 	header, .key { display: block; }
 	header { font-size: 14px; }
-	.when { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; margin-top: 12px; font-size: 12px; }
+	.when { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; margin-top: 12px; font-size: 13px; }
 	.when-ago { font-size: 13px; margin-right: 5px; }
 	.when-ago::before { width: 7px; height: 7px; margin-right: 5px; }
 	.key { margin: 20px 0 14px; }
 	.summary { gap: 10px; margin-bottom: 12px; font-size: clamp(13px, 4vw, 17px); }
 	.heads, .row { margin-inline: -8px; grid-template-columns: 32px minmax(0,1fr) auto; column-gap: 9px; padding-inline: 8px; }
-	.heads { display: flex; font-size: 12px; }
+	.heads { grid-template-areas: "rank model score"; font-size: 13px; }
 	.heads :nth-child(3) { display: none; }
-	.heads :last-child { margin-left: auto; }
 	.row { grid-template-areas: "rank model score" "rank model days"; align-items: start; row-gap: 6px; grid-template-rows: auto 1fr; }
 	.pos { font-size: 14px; padding-top: 2px; }
 	.name { display: inline-block; font-size: 17px; padding-block: 5px; margin-block: -5px; }
-	.model { text-decoration: underline; text-underline-offset: 3px; }
 	.owner { font-size: 14px; }
-	.facts { font-size: 12px; }
-	.by { gap: 5px 10px; font-size: 12px; }
+	.by { gap: 5px 10px; font-size: 13px; }
 	.gain, .on { text-align: right; }
 	.gain { font-size: 18px; line-height: 1.25; min-width: 56px; }
 	.bar, .bar span { height: 5px; }

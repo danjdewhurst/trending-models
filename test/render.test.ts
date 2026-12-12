@@ -114,19 +114,21 @@ describe("formatting", () => {
 describe("days on", () => {
 	it("counts days, with the right plural", () => {
 		const one = page(model({ daysTrending: 1 }));
-		expect(one).toContain(`<span class="on-l">day</span>`);
+		expect(one).toContain(`<span aria-hidden="true">1 day</span>`);
 		expect(one).toContain("Trended on 1 day");
 		const three = page(model({ daysTrending: 3 }));
-		expect(three).toContain(`<span class="on-l">days</span>`);
+		expect(three).toContain(`<span aria-hidden="true">3 days</span>`);
 		expect(three).toContain("Trended on 3 days");
 	});
 
 	it("emphasizes day counts at four and seven days", () => {
 		const cell = (days: number) => page(model({ daysTrending: days }));
-		expect(cell(3)).toContain(`<span class="plain"><span class="on-n">3</span>`);
-		expect(cell(4)).toContain(`<span class="run"><span class="on-n mid">4</span>`);
-		expect(cell(6)).toContain(`<span class="run"><span class="on-n mid">6</span>`);
-		expect(cell(7)).toContain(`<span class="run"><span class="on-n long">7</span>`);
+		expect(cell(3)).toContain('<span aria-hidden="true">3 days</span>');
+		expect(cell(4)).toContain('<span aria-hidden="true" class="run">4 days</span>');
+		expect(cell(6)).toContain('<span aria-hidden="true" class="run">6 days</span>');
+		expect(cell(7)).toContain('<span aria-hidden="true" class="run long">7 days</span>');
+		expect(cell(7)).toMatch(/\.run \{[^}]*font-weight: 600/);
+		expect(cell(7)).toMatch(/\.long \{[^}]*font-weight: 800/);
 	});
 
 	it("tags new models instead of counting their days", () => {
@@ -203,8 +205,21 @@ describe("chart layout", () => {
 describe("freshness and fonts", () => {
 	it("warns when the data is stale", () => {
 		const at = (ms: number) => renderPage({ fetchedAt: FETCHED_AT, models: [model()] }, new Date(Date.parse(FETCHED_AT) + ms));
+		expect(at(STALE_AFTER_MS)).toContain('class="when"');
+		expect(at(STALE_AFTER_MS + 1)).toContain('class="when outdated"');
 		expect(at(STALE_AFTER_MS - 60_000)).not.toContain(`class="stale"`);
 		expect(at(STALE_AFTER_MS + 60_000)).toContain(`class="stale"`);
+	});
+
+	it("keeps links visible and gives phone links enough space", () => {
+		const html = page(model());
+		const phone = html.split("@media (max-width: 760px)")[1];
+		expect(html).toContain(".model, footer a { text-decoration: underline");
+		expect(html).toMatch(/\.name \{[^}]*scroll-margin-top: 65px/);
+		expect(html).toMatch(/\.sr-only \{[^}]*white-space: nowrap/);
+		expect(phone).toContain('grid-template-areas: "rank model score" "rank model days"');
+		expect(phone).toMatch(/\.name \{[^}]*padding-block: 5px/);
+		expect(phone).toContain(".foot-links a { padding-block: 8px; }");
 	});
 
 	it("loads fonts from this site only", () => {
@@ -225,6 +240,7 @@ describe("freshness and fonts", () => {
 				expect(contrast(t(bg), t("ink"))).toBeGreaterThanOrEqual(7);
 				for (const fg of ["muted", "blue"]) expect(contrast(t(bg), t(fg))).toBeGreaterThanOrEqual(4.5);
 			}
+			for (const dot of ["fresh", "old"]) expect(contrast(t(dot), t("sheet"))).toBeGreaterThanOrEqual(3);
 			expect(contrast(t("green"), t("mint"))).toBeGreaterThanOrEqual(4.5);
 			expect(contrast(t("blue"), t("track"))).toBeGreaterThanOrEqual(3);
 		}
