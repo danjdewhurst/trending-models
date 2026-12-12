@@ -33,7 +33,7 @@ If D1 fails, the snapshot is still published without badges. `/__refresh` then r
 | `src/refresh.ts` | `refresh()`: fetch, save history, publish to KV |
 | `src/huggingface.ts` | The trending list call on the Hugging Face API, and the mapping to `Model` |
 | `src/history.ts` | D1 writes and badge stats (days trending, first seen, history start) |
-| `src/render.ts` | The page: HTML and CSS in one template, no client JS, styled as a printed singles chart. Shows a notice when data is over 12 hours old. `RENDER_VERSION` is part of the page ETag |
+| `src/render.ts` | The page: HTML and CSS in one template, no client JS, styled as a responsive leaderboard. Shows a notice when data is over 12 hours old. `RENDER_VERSION` is part of the page ETag |
 | `PRODUCT.md` | Product context: users, purpose, constraints |
 | `DESIGN.md` | The page's design system: tokens, type, layout rules. Read before changing `render.ts` |
 | `.impeccable/surfaces/` | The page's design brief and direction contract |
@@ -98,8 +98,8 @@ A past row is the same model if its `hf_id` (Hugging Face's internal id, so it s
 Badges are computed at refresh time and stored in the snapshot:
 
 - `isNew`: first seen today (UTC), and only when a refresh was saved yesterday. Otherwise every model would be "new" on the first day of history, or after a gap.
-- `daysTrending`: distinct UTC days seen, not necessarily in a row. The page shows it in the "Days on" column (screen readers hear "Trended on N days"), boxes runs of 4 days or more, and prints runs of 7 or more larger.
-- `historyStart` (on the snapshot): the first day in `model_days`. The key says "since <date>", so it needs no hard-coded start date.
+- `daysTrending`: distinct UTC days seen, not necessarily in a row. The page shows it in the "Days trending" column (screen readers hear "Trended on N days") and increases the font weight at 4 and 7 days.
+- `historyStart` (on the snapshot): the first day in `model_days`. The note below the chart says "starting on <date>", so it needs no hard-coded start date.
 
 API fields the page uses: `trendingScore` (the sort key and the "Score" column), `likes`, `downloads` (Hugging Face counts the last 30 days), `pipeline_tag` (task), `library_name`, the `license:` tag, `safetensors.total` or `gguf.total` (parameters), `createdAt`, `gated` and `_id`.
 
@@ -119,4 +119,4 @@ API fields the page uses: `trendingScore` (the sort key and the "Score" column),
 - **Killing dev servers:** `pkill -f wrangler` also matches the shell running it if the command line contains "wrangler". Use `pkill -x workerd` or stop the background task.
 - **To preview on the VM**, use Tailscale Serve (`tailscale serve --bg --https=8787 http://127.0.0.1:8787`), not localhost links. Turn it off afterwards.
 
-_Last updated: 2026-11-04_
+_Last updated: 2026-12-12_
